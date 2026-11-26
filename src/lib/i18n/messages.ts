@@ -38,6 +38,9 @@ export interface LocaleMessages {
     filters: string;
     year: string;
     type: string;
+    authorship: string;
+    allPapers: string;
+    firstAuthor: string;
     noResults: string;
     abstract: string;
     bibtex: string;
@@ -90,6 +93,9 @@ const en: LocaleMessages = {
     filters: 'Filters',
     year: 'Year',
     type: 'Type',
+    authorship: 'Authorship',
+    allPapers: 'All papers',
+    firstAuthor: 'First / co-first author',
     noResults: 'No publications found matching your criteria.',
     abstract: 'Abstract',
     bibtex: 'BibTeX',

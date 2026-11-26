@@ -13,6 +13,8 @@ export interface Publication {
   id: string;
   title: string;
   authors: Author[];
+  // The site owner's authorship, independent of author display markers.
+  authorship?: 'first' | 'co-first';
   abstract?: string;
   journal?: string;
   conference?: string;
@@ -26,6 +28,7 @@ export interface Publication {
   arxivId?: string;
   pmid?: string;
   url?: string;
+  urlLabel?: string;
   code?: string;
   pdfUrl?: string;
   posterUrl?: string;

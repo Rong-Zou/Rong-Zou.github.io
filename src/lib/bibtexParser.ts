@@ -44,6 +44,10 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
 
     // Parse authors
     const authors = parseAuthors(tags.author || '', highlightNames);
+    const explicitAuthorship = tags.authorship?.trim().toLowerCase();
+    const authorship = explicitAuthorship === 'first' || explicitAuthorship === 'co-first'
+      ? explicitAuthorship
+      : authors[0]?.isHighlighted ? 'first' : undefined;
 
     // Parse year and month
     const year = parseInt(tags.year) || new Date().getFullYear();
@@ -71,6 +75,7 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
       id: entry.citationKey || tags.id || `pub-${Date.now()}-${index}`,
       title: cleanBibTeXString(tags.title || 'Untitled'),
       authors,
+      authorship,
       year,
       month: monthMapping[tags.month?.toLowerCase()] ? String(month) : tags.month,
       type,
@@ -87,6 +92,7 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
       pages: tags.pages,
       doi: tags.doi,
       url: tags.url,
+      urlLabel: tags.url_label ? cleanBibTeXString(tags.url_label) : undefined,
       code: tags.code,
       pdfUrl: tags.pdf || tags.pdfurl,
       posterUrl: tags.poster || tags.posterurl,
@@ -99,7 +105,7 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
       previewFit: tags.preview_fit === 'contain' ? 'contain' : undefined,
 
       // Store original BibTeX (excluding custom fields)
-      bibtex: reconstructBibTeX(entry, ['selected', 'selected_order', 'preview', 'preview_fit', 'description', 'keywords', 'code', 'pdf', 'pdfurl', 'poster', 'posterurl', 'video', 'videourl', 'publication_type', 'pubtype']),
+      bibtex: reconstructBibTeX(entry, ['selected', 'selected_order', 'preview', 'preview_fit', 'description', 'keywords', 'code', 'pdf', 'pdfurl', 'poster', 'posterurl', 'video', 'videourl', 'publication_type', 'pubtype', 'url_label', 'authorship']),
     };
 
     // Clean up undefined fields

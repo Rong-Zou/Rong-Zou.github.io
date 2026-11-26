@@ -10,7 +10,8 @@ import {
     BookOpenIcon,
     ClipboardDocumentIcon,
     DocumentTextIcon,
-    PlayCircleIcon
+    PlayCircleIcon,
+    UserIcon
 } from '@heroicons/react/24/outline';
 import { Publication } from '@/types/publication';
 import { PublicationPageConfig } from '@/types/page';
@@ -32,6 +33,7 @@ export default function PublicationsList({ config, publications, embedded = fals
     const [searchQuery, setSearchQuery] = useState('');
     const [selectedYear, setSelectedYear] = useState<number | 'all'>('all');
     const [selectedType, setSelectedType] = useState<string | 'all'>('all');
+    const [selectedAuthorship, setSelectedAuthorship] = useState<'all' | 'first'>('all');
     const [showFilters, setShowFilters] = useState(false);
     const [expandedBibtexId, setExpandedBibtexId] = useState<string | null>(null);
     const [expandedAbstractId, setExpandedAbstractId] = useState<string | null>(null);
@@ -58,10 +60,12 @@ export default function PublicationsList({ config, publications, embedded = fals
 
             const matchesYear = selectedYear === 'all' || pub.year === selectedYear;
             const matchesType = selectedType === 'all' || pub.type === selectedType;
+            const matchesAuthorship = selectedAuthorship === 'all' ||
+                pub.authorship === 'first' || pub.authorship === 'co-first';
 
-            return matchesSearch && matchesYear && matchesType;
+            return matchesSearch && matchesYear && matchesType && matchesAuthorship;
         });
-    }, [publications, searchQuery, selectedYear, selectedType]);
+    }, [publications, searchQuery, selectedYear, selectedType, selectedAuthorship]);
 
     return (
         <motion.div
@@ -182,6 +186,30 @@ export default function PublicationsList({ config, publications, embedded = fals
                                         ))}
                                     </div>
                                 </div>
+
+                                <fieldset className="min-w-0 space-y-2">
+                                    <legend className="text-sm font-medium text-neutral-700 dark:text-[var(--foreground)] flex items-center">
+                                        <UserIcon className="h-4 w-4 mr-1" aria-hidden="true" /> {messages.publications.authorship}
+                                    </legend>
+                                    <div className="flex flex-wrap gap-2">
+                                        {(['all', 'first'] as const).map(authorship => (
+                                            <button
+                                                key={authorship}
+                                                type="button"
+                                                aria-pressed={selectedAuthorship === authorship}
+                                                onClick={() => setSelectedAuthorship(authorship)}
+                                                className={cn(
+                                                    "min-h-11 sm:min-h-0 px-3 py-1 text-xs rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                                                    selectedAuthorship === authorship
+                                                        ? "bg-accent text-white dark:text-neutral-900"
+                                                        : "bg-white dark:bg-neutral-800 text-neutral-600 hover:bg-neutral-100 dark:hover:bg-neutral-200"
+                                                )}
+                                            >
+                                                {authorship === 'all' ? messages.publications.allPapers : messages.publications.firstAuthor}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </fieldset>
                             </div>
                         </motion.div>
                     )}
@@ -266,7 +294,7 @@ export default function PublicationsList({ config, publications, embedded = fals
                                                 rel="noopener noreferrer"
                                                 className="inline-flex items-center px-3 py-1 rounded-md border border-neutral-200 bg-neutral-100 text-xs font-medium text-neutral-700 transition-colors hover:bg-accent hover:text-white dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-700 dark:hover:border-accent"
                                             >
-                                                ArXiv
+                                                {pub.urlLabel || 'ArXiv'}
                                             </a>
                                         )}
                                         {pub.pdfUrl && (
