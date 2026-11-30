@@ -235,11 +235,11 @@ export default function PublicationsList({ config, publications, embedded = fals
                             <div className="flex flex-col md:flex-row gap-6">
                                 {pub.preview && (
                                     <div className="w-full md:w-48 flex-shrink-0">
-                                        <div className="aspect-video md:aspect-[4/3] relative rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-800">
+                                        <div className="aspect-[4/3] relative rounded-lg overflow-hidden bg-neutral-100 dark:bg-neutral-800">
                                             {isVideoPreview(pub.preview) ? (
                                                 <video
                                                     src={`/papers/${pub.preview}`}
-                                                    className="h-full w-full object-cover"
+                                                    className={cn("h-full w-full", pub.previewFit === 'contain' ? 'object-contain' : 'object-cover')}
                                                     autoPlay
                                                     muted
                                                     loop
