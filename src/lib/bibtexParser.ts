@@ -101,11 +101,12 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
       description: cleanBibTeXString(tags.description || tags.note),
       selected,
       selectedOrder,
+      pinned: tags.pinned === 'true' || tags.pinned === 'yes',
       preview,
       previewFit: tags.preview_fit === 'contain' ? 'contain' : undefined,
 
       // Store original BibTeX (excluding custom fields)
-      bibtex: reconstructBibTeX(entry, ['selected', 'selected_order', 'preview', 'preview_fit', 'description', 'keywords', 'code', 'pdf', 'pdfurl', 'poster', 'posterurl', 'video', 'videourl', 'publication_type', 'pubtype', 'url_label', 'authorship']),
+      bibtex: reconstructBibTeX(entry, ['selected', 'selected_order', 'pinned', 'preview', 'preview_fit', 'description', 'keywords', 'code', 'pdf', 'pdfurl', 'poster', 'posterurl', 'video', 'videourl', 'publication_type', 'pubtype', 'url_label', 'authorship']),
     };
 
     // Clean up undefined fields
@@ -117,6 +118,9 @@ export function parseBibTeX(bibtexContent: string, locale?: string): Publication
 
     return publication;
   }).sort((a: Publication, b: Publication) => {
+    const pinnedOrder = Number(b.pinned ?? false) - Number(a.pinned ?? false);
+    if (pinnedOrder !== 0) return pinnedOrder;
+
     // Sort by year (descending), then by month if available
     if (b.year !== a.year) return b.year - a.year;
 

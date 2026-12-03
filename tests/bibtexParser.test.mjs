@@ -74,8 +74,37 @@ test('classifies the existing first/co-first papers without including collaborat
     zou2023seeing: 'first',
     fedorchenko2026eventsama: undefined,
     hao2026lowlatency: undefined,
+    hao2026openeva: undefined,
   };
   for (const [id, authorship] of Object.entries(expected)) {
     assert.equal(publications.find(p => p.id === id).authorship, authorship, id);
   }
+});
+
+test('pinned publications come first while the rest stay newest-first', () => {
+  const publications = parser.parseBibTeX(`
+    @misc{old, title = {Old}, year = {2025}}
+    @misc{november, title = {November}, year = {2026}, month = {nov}}
+    @misc{pinned, title = {Pinned}, year = {2024}, pinned = {true}}
+    @misc{december, title = {December}, year = {2026}, month = {dec}}
+  `);
+  assert.deepEqual(Array.from(publications, p => p.id), ['pinned', 'december', 'november', 'old']);
+  assert(!publications[0].bibtex.includes('pinned ='));
+});
+
+test('OpenEVA is a December preprint immediately after ALIVE', () => {
+  const publications = parser.parseBibTeX(readFileSync(new URL('../content/publications.bib', import.meta.url), 'utf8'));
+  assert.equal(publications[0].id, 'zou2026alive');
+  const paper = publications[1];
+  assert.equal(paper.id, 'hao2026openeva');
+  assert.equal(paper.type, 'preprint');
+  assert.equal(paper.month, '12');
+  assert.equal(paper.authors.length, 7);
+  assert.equal(paper.authors[2].name, 'Rong Zou');
+  assert.equal(paper.authors[2].isHighlighted, true);
+  assert.equal(paper.authorship, undefined);
+  assert.equal(paper.selected, false);
+  assert.equal(paper.url, 'https://arxiv.org/abs/2612.00784');
+  assert.equal(paper.pdfUrl, 'https://arxiv.org/pdf/2612.00784');
+  assert.equal(paper.preview, 'openeva_qualitative.png');
 });

@@ -47,6 +47,7 @@ export interface Publication {
   featured?: boolean;
   selected?: boolean;
   selectedOrder?: number;
+  pinned?: boolean;
   preview?: string;
   previewFit?: 'contain';
   summary?: string;
